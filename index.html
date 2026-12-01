@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f4f2">
+  <meta name="description" content="Mi calendario personal: organiza exámenes, tareas y planes de forma sencilla.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>Mi calendario</title>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <a class="brand" href="#calendar" aria-label="Mi calendario, inicio">
+        <span class="brand-icon" aria-hidden="true">▦</span><span>Mi calendario</span>
+      </a>
+      <nav class="main-nav" aria-label="Navegación principal">
+        <button class="nav-link active" data-view="month"><span>▦</span> Calendario</button>
+        <button class="nav-link" data-view="agenda"><span>☷</span> Mi agenda</button>
+        <button class="nav-link" data-view="year"><span>▦</span> Vista anual</button>
+      </nav>
+      <div class="sidebar-divider"></div>
+      <div class="category-heading">CATEGORÍAS</div>
+      <div class="category-list">
+        <div class="category-item"><i class="category-dot exam"></i> Exámenes</div>
+        <div class="category-item"><i class="category-dot task"></i> Trabajos</div>
+        <div class="category-item"><i class="category-dot plan"></i> Planes</div>
+        <div class="category-item"><i class="category-dot other"></i> Otros</div>
+      </div>
+      <div class="sidebar-bottom">
+        <div class="quote-mark">“</div>
+        <p>Organiza tus días.<br>Disfruta tu tiempo.</p>
+        <span>MI CALENDARIO</span>
+      </div>
+    </aside>
+
+    <main class="workspace" id="calendar">
+      <header class="topbar">
+        <div class="month-heading">
+          <div class="month-controls">
+            <button id="prevMonth" class="round-button" type="button" aria-label="Anterior">‹</button>
+            <button id="nextMonth" class="round-button" type="button" aria-label="Siguiente">›</button>
+          </div>
+          <h1 id="monthTitle"></h1>
+        </div>
+        <div class="top-actions">
+          <label class="search-wrap" aria-label="Buscar eventos">
+            <span>⌕</span><input id="searchInput" type="search" placeholder="Buscar..." autocomplete="off">
+            <div id="searchResults" class="search-results" hidden></div>
+          </label>
+          <button id="todayBtn" class="today-button" type="button">Hoy</button>
+          <button id="backupBtn" class="round-button utility-button" type="button" title="Copias de seguridad" aria-label="Copias de seguridad">⇧</button>
+          <button id="syncBtn" class="round-button utility-button" type="button" title="Sincronización" aria-label="Sincronización">☁</button>
+          <button id="themeBtn" class="round-button theme-button" type="button" aria-label="Cambiar tema" title="Cambiar tema">☾</button>
+        </div>
+      </header>
+
+      <section id="monthView" class="content-grid">
+        <section class="calendar-card" aria-label="Calendario mensual">
+          <div class="weekdays" aria-hidden="true">
+            <span>LUN</span><span>MAR</span><span>MIÉ</span><span>JUE</span><span>VIE</span><span>SÁB</span><span>DOM</span>
+          </div>
+          <div id="calendarGrid" class="calendar-grid" aria-label="Días del mes"></div>
+          <div class="calendar-legend">
+            <span><i class="category-dot exam"></i> Exámenes</span>
+            <span><i class="category-dot task"></i> Trabajos</span>
+            <span><i class="category-dot plan"></i> Planes</span>
+            <span><i class="category-dot other"></i> Otros</span>
+          </div>
+        </section>
+        <aside class="day-panel" id="dayPanel" aria-labelledby="selectedDateTitle">
+          <div class="day-panel-heading">
+            <p class="eyebrow">TU AGENDA</p>
+            <h2 id="selectedDateTitle">Selecciona un día</h2>
+          </div>
+          <div id="eventList" class="event-list" aria-live="polite"></div>
+          <div class="panel-spacer"></div>
+          <button id="addEventBtn" class="add-button" type="button"><span>＋</span> Añadir evento</button>
+        </aside>
+      </section>
+
+      <section id="agendaView" class="single-view" hidden>
+        <div class="view-heading">
+          <div><p class="eyebrow">TODOS TUS APUNTES</p><h2>Mi agenda</h2></div>
+          <button id="agendaAddBtn" class="add-button compact" type="button">＋ Añadir evento</button>
+        </div>
+        <div id="agendaItems" class="agenda-items"></div>
+      </section>
+
+      <section id="yearView" class="single-view" hidden>
+        <div class="view-heading"><div><p class="eyebrow">DE UN VISTAZO</p><h2 id="yearHeading"></h2></div></div>
+        <div id="yearGrid" class="year-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="eventDialog" class="event-dialog">
+    <form id="eventForm">
+      <div class="dialog-heading">
+        <div><p class="eyebrow" id="dialogEyebrow">NUEVO APUNTE</p><h2 id="dialogTitle">Añadir al calendario</h2></div>
+        <button id="closeDialog" class="round-button close-button" type="button" aria-label="Cerrar">×</button>
+      </div>
+      <label for="eventDate">Fecha</label>
+      <input id="eventDate" name="date" type="date" required>
+      <label for="eventTitle">¿Qué tienes ese día?</label>
+      <input id="eventTitle" name="title" type="text" maxlength="90" placeholder="Ej. Examen de Historia" required autocomplete="off">
+      <label for="eventCategory">Categoría</label>
+      <select id="eventCategory" name="category">
+        <option value="exam">Examen</option><option value="task">Trabajo / Entrega</option>
+        <option value="plan">Plan</option><option value="other">Otros</option>
+      </select>
+      <label for="eventNote">Nota <span class="optional">(opcional)</span></label>
+      <textarea id="eventNote" name="note" rows="3" maxlength="500" placeholder="Añade algún detalle si quieres..."></textarea>
+      <div class="dialog-actions">
+        <button id="cancelDialog" class="cancel-button" type="button">Cancelar</button>
+        <button class="save-button" type="submit">Guardar evento</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="backupDialog" class="event-dialog">
+    <div class="dialog-heading"><div><p class="eyebrow">TUS DATOS</p><h2>Copias de seguridad</h2></div><button class="round-button close-button" data-close="backupDialog" type="button">×</button></div>
+    <p class="modal-copy">Guarda una copia de tus eventos en un archivo o recupera una copia anterior. El archivo se guarda en tu dispositivo.</p>
+    <div class="stack-actions">
+      <button id="exportBtn" class="save-button" type="button">↓ Descargar copia de seguridad</button>
+      <label class="file-button">↑ Importar una copia<input id="importInput" type="file" accept="application/json,.json"></label>
+    </div>
+    <p id="backupStatus" class="status-text" aria-live="polite"></p>
+  </dialog>
+
+  <dialog id="syncDialog" class="event-dialog wide-dialog">
+    <div class="dialog-heading"><div><p class="eyebrow">ENTRE DISPOSITIVOS</p><h2>Sincronización en la nube</h2></div><button class="round-button close-button" data-close="syncDialog" type="button">×</button></div>
+    <p class="modal-copy">La sincronización es opcional. Necesita una cuenta gratuita de Supabase y una pequeña configuración inicial. Tus eventos seguirán guardándose localmente aunque no actives esta opción.</p>
+    <label for="supabaseUrl">URL del proyecto Supabase</label><input id="supabaseUrl" type="url" placeholder="https://tu-proyecto.supabase.co">
+    <label for="supabaseKey">Clave pública (anon / publishable)</label><input id="supabaseKey" type="text" placeholder="sb_publishable_... o anon key">
+    <label for="syncEmail">Correo electrónico</label><input id="syncEmail" type="email" placeholder="tu correo">
+    <label for="syncPassword">Contraseña de Supabase</label><input id="syncPassword" type="password" placeholder="Contraseña de tu cuenta">
+    <div class="dialog-actions wrap-actions">
+      <button id="signUpBtn" class="cancel-button" type="button">Crear cuenta</button>
+      <button id="signInBtn" class="cancel-button" type="button">Iniciar sesión</button>
+      <button id="syncNowBtn" class="save-button" type="button">Sincronizar ahora</button>
+      <button id="signOutBtn" class="cancel-button" type="button">Cerrar sesión en este dispositivo</button>
+    </div>
+    <p id="syncStatus" class="status-text" aria-live="polite"></p>
+    <details class="setup-details">
+      <summary>Ver configuración de Supabase</summary>
+      <ol>
+        <li>Crea un proyecto gratuito en Supabase y copia su URL y su clave pública.</li>
+        <li>En SQL Editor, ejecuta el SQL incluido en <code>README.md</code>.</li>
+        <li>Introduce aquí la URL y la clave, crea tu cuenta e inicia sesión.</li>
+        <li>Usa «Sincronizar ahora» en tus dispositivos.</li>
+      </ol>
+    </details>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
